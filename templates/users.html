@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Nexus Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Outfit', system-ui, sans-serif; background: #0d0d12; color: #e8e6f0; display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: #12121a; border-right: 1px solid #252533; padding: 1.4rem 0.9rem; }
+        .logo { font-size: 1.25rem; font-weight: 700; padding: 0 0.6rem 1.4rem; color: #fff; }
+        .logo span { color: #7c5cff; }
+        .nav a { display: block; padding: 0.7rem 0.9rem; color: #9a97b0; text-decoration: none; border-radius: 8px; margin-bottom: 0.25rem; font-size: 0.92rem; }
+        .nav a:hover, .nav a.active { background: #1c1c28; color: #fff; }
+        .main { flex: 1; padding: 1.6rem 2rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; }
+        .header h1 { font-size: 1.45rem; }
+        .box { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem; }
+        .box h2 { font-size: 1rem; color: #c4c1d6; margin-bottom: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid #252533; }
+        th { color: #9a97b0; font-weight: 500; }
+        .btn { border: none; border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer; font-size: 0.82rem; margin-right: 0.3rem; }
+        .btn-ok { background: #22c55e; color: #052e16; }
+        .btn-no { background: #ef4444; color: #fff; }
+        .empty { color: #6b6880; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">Nexus <span>Panel</span></div>
+        <nav class="nav">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/analytics">Analytics</a>
+            <a href="/keys">API Keys</a>
+            <a href="/users" class="active">Users</a>
+            <a href="/logout">Logout</a>
+        </nav>
+    </div>
+    <div class="main">
+        <div class="header"><h1>Users & Approvals</h1></div>
+
+        <div class="box">
+            <h2>Pending Approvals ({{ pending|length }})</h2>
+            {% if pending %}
+            <table>
+                <tr><th>Username</th><th>Joined</th><th>Action</th></tr>
+                {% for u in pending %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '-' }}</td>
+                    <td>
+                        <form style="display:inline" method="post" action="/users/{{ u.id }}/approve"><button class="btn btn-ok" type="submit">Approve</button></form>
+                        <form style="display:inline" method="post" action="/users/{{ u.id }}/reject"><button class="btn btn-no" type="submit">Reject</button></form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p class="empty">No pending users.</p>
+            {% endif %}
+        </div>
+
+        <div class="box">
+            <h2>Approved ({{ approved|length }})</h2>
+            {% if approved %}
+            <table>
+                <tr><th>Username</th><th>Role</th><th>Joined</th></tr>
+                {% for u in approved %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{% if u.is_owner %}Owner{% elif u.is_admin %}Admin{% else %}User{% endif %}</td>
+                    <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p class="empty">None.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

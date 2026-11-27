@@ -7,140 +7,46 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Outfit', system-ui, sans-serif;
-            background: #1a120b;
-            color: #f5e6d3;
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-        .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35; animation: float 13s ease-in-out infinite; }
-        .orb1 { width: 420px; height: 420px; background: #c47b3a; top: -100px; left: -80px; }
-        .orb2 { width: 360px; height: 360px; background: #8b5a2b; bottom: -90px; right: -70px; animation-delay: -4s; }
-        .orb3 { width: 260px; height: 260px; background: #d4a017; top: 45%; left: 55%; animation-delay: -8s; }
-        @keyframes float {
-            0%, 100% { transform: translate(0,0) scale(1); }
-            33% { transform: translate(45px,-35px) scale(1.06); }
-            66% { transform: translate(-35px,25px) scale(0.94); }
-        }
-        .sidebar {
-            width: 240px;
-            background: rgba(30, 20, 12, 0.92);
-            backdrop-filter: blur(14px);
-            padding: 1.5rem 1rem;
-            border-right: 1px solid rgba(196, 123, 58, 0.25);
-            z-index: 10;
-        }
-        .logo {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin-bottom: 2rem;
-            padding-left: 0.5rem;
-            text-shadow: 0 0 20px rgba(212, 160, 23, 0.4);
-        }
-        .logo span { color: #d4a017; }
-        .nav a {
-            display: block;
-            padding: 0.75rem 1rem;
-            color: #c4a574;
-            text-decoration: none;
-            border-radius: 10px;
-            margin-bottom: 0.35rem;
-            transition: all 0.2s;
-        }
-        .nav a:hover, .nav a.active {
-            background: rgba(196, 123, 58, 0.2);
-            color: #f5e6d3;
-            box-shadow: 0 0 15px rgba(212, 160, 23, 0.15);
-        }
-        .main { flex: 1; padding: 1.8rem 2.2rem; z-index: 10; position: relative; }
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
-        .header h1 { font-size: 1.6rem; text-shadow: 0 0 25px rgba(212,160,23,0.3); }
-        .user-info { color: #c4a574; font-size: 0.9rem; }
-        .user-info a { color: #f0a070; margin-left: 1rem; text-decoration: none; }
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-        .card {
-            background: rgba(35, 24, 15, 0.85);
-            border-radius: 14px;
-            padding: 1.3rem;
-            border: 1px solid rgba(196, 123, 58, 0.3);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
-            backdrop-filter: blur(8px);
-        }
-        .card .label { color: #c4a574; font-size: 0.85rem; margin-bottom: 0.4rem; }
-        .card .value { font-size: 1.7rem; font-weight: 700; color: #f5e6d3; text-shadow: 0 0 15px rgba(212,160,23,0.25); }
-        .section-box {
-            background: rgba(35, 24, 15, 0.85);
-            border-radius: 16px;
-            padding: 1.6rem;
-            border: 1px solid rgba(196, 123, 58, 0.3);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
-            backdrop-filter: blur(8px);
-        }
-        .section-box h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #e8c99b; }
-        .sections-list { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.5rem; }
-        .section-btn {
-            background: rgba(20, 12, 8, 0.7);
-            border: 1px solid rgba(196, 123, 58, 0.4);
-            color: #f5e6d3;
-            padding: 0.65rem 1.3rem;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-        }
-        .section-btn:hover {
-            border-color: #d4a017;
-            box-shadow: 0 0 18px rgba(212, 160, 23, 0.3);
-            transform: translateY(-2px);
-        }
-        form.inline { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
-        form.inline input {
-            padding: 0.65rem 1rem;
-            border-radius: 10px;
-            border: 1px solid rgba(196, 123, 58, 0.4);
-            background: rgba(20, 12, 8, 0.8);
-            color: #f5e6d3;
-            font-family: inherit;
-        }
-        form.inline input:focus { outline: none; border-color: #d4a017; box-shadow: 0 0 12px rgba(212,160,23,0.3); }
-        form.inline button {
-            padding: 0.65rem 1.3rem;
-            border: none;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #c47b3a, #d4a017);
-            color: #1a120b;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(212,160,23,0.35);
-        }
-        form.inline button:hover { transform: translateY(-2px); }
+        body { font-family: 'Outfit', system-ui, sans-serif; background: #0d0d12; color: #e8e6f0; display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: #12121a; border-right: 1px solid #252533; padding: 1.4rem 0.9rem; }
+        .logo { font-size: 1.25rem; font-weight: 700; padding: 0 0.6rem 1.4rem; color: #fff; }
+        .logo span { color: #7c5cff; }
+        .nav a { display: block; padding: 0.7rem 0.9rem; color: #9a97b0; text-decoration: none; border-radius: 8px; margin-bottom: 0.25rem; font-size: 0.92rem; }
+        .nav a:hover, .nav a.active { background: #1c1c28; color: #fff; }
+        .main { flex: 1; padding: 1.6rem 2rem; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; }
+        .header h1 { font-size: 1.45rem; font-weight: 600; }
+        .user-info { color: #9a97b0; font-size: 0.9rem; }
+        .user-info a { color: #7c5cff; margin-left: 0.8rem; text-decoration: none; }
+        .warn { background: #2a1f0a; border: 1px solid #6b4e12; color: #f0c14b; padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1.2rem; font-size: 0.9rem; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.9rem; margin-bottom: 1.5rem; }
+        .card { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1rem 1.1rem; }
+        .card .label { color: #9a97b0; font-size: 0.78rem; margin-bottom: 0.35rem; }
+        .card .value { font-size: 1.55rem; font-weight: 600; color: #fff; }
+        .card.purple .value { color: #a78bfa; }
+        .card.green .value { color: #4ade80; }
+        .card.orange .value { color: #fbbf24; }
+        .card.blue .value { color: #60a5fa; }
+        .section-box { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1.2rem 1.3rem; margin-bottom: 1.2rem; }
+        .section-box h2 { font-size: 1rem; margin-bottom: 0.9rem; color: #c4c1d6; }
+        .sections-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .section-btn { background: #1c1c28; border: 1px solid #2e2e3d; color: #e8e6f0; padding: 0.45rem 0.85rem; border-radius: 8px; text-decoration: none; font-size: 0.85rem; }
+        .section-btn:hover { border-color: #7c5cff; color: #fff; }
+        form.inline { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        form.inline input { background: #0d0d12; border: 1px solid #2e2e3d; color: #fff; padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.9rem; }
+        form.inline button { background: #7c5cff; color: #fff; border: none; padding: 0.55rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; }
+        form.inline button:hover { background: #6a4de0; }
+        .meta { color: #6b6880; font-size: 0.8rem; margin-top: 0.5rem; }
     </style>
 </head>
 <body>
-    <div class="bg-orbs">
-        <div class="orb orb1"></div>
-        <div class="orb orb2"></div>
-        <div class="orb orb3"></div>
-    </div>
     <div class="sidebar">
         <div class="logo">Nexus <span>Panel</span></div>
         <nav class="nav">
             <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/analytics">Analytics</a>
             <a href="/keys">API Keys</a>
+            {% if user.is_owner %}<a href="/users">Users{% if pending_users %} ({{ pending_users }}){% endif %}</a>{% endif %}
             <a href="/logout">Logout</a>
         </nav>
     </div>
@@ -148,20 +54,27 @@
         <div class="header">
             <h1>Dashboard</h1>
             <div class="user-info">
-                {{ user.username }} {% if user.is_owner %}(Owner){% endif %}
+                {{ user.username }} {% if user.is_owner %}· Owner{% endif %}
                 <a href="/logout">Logout</a>
             </div>
         </div>
+
+        {% if expiring_soon %}
+        <div class="warn">⚠ {{ expiring_soon|length }} key(s) expiring within 3 days —
+            {% for k in expiring_soon[:5] %}{{ k.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+
         <div class="cards">
-            <div class="card">
-                <div class="label">Total Sections</div>
-                <div class="value">{{ sections|length }}</div>
+            <div class="card purple">
+                <div class="label">Total API Calls</div>
+                <div class="value">{{ total_calls }}</div>
             </div>
-            <div class="card">
-                <div class="label">Total Databases</div>
-                <div class="value">{{ total_dbs }}</div>
+            <div class="card blue">
+                <div class="label">Today (active traffic)</div>
+                <div class="value">{{ today_calls }}</div>
             </div>
-            <div class="card">
+            <div class="card green">
                 <div class="label">Active Keys</div>
                 <div class="value">{{ active_keys }}</div>
             </div>
@@ -169,34 +82,50 @@
                 <div class="label">Total Keys</div>
                 <div class="value">{{ total_keys }}</div>
             </div>
-            <div class="card">
-                <div class="label">Total API Calls</div>
-                <div class="value">{{ total_calls }}</div>
-            </div>
-            <div class="card">
+            <div class="card orange">
                 <div class="label">Expired Keys</div>
                 <div class="value">{{ expired_keys }}</div>
             </div>
             <div class="card">
-                <div class="label">Suspended Keys</div>
+                <div class="label">Suspended</div>
                 <div class="value">{{ suspended_keys }}</div>
             </div>
+            <div class="card">
+                <div class="label">Sections</div>
+                <div class="value">{{ sections|length }}</div>
+            </div>
+            <div class="card">
+                <div class="label">Databases</div>
+                <div class="value">{{ total_dbs }}</div>
+            </div>
+            <div class="card green">
+                <div class="label">Uptime</div>
+                <div class="value">{{ uptime }}</div>
+            </div>
+            {% if user.is_owner %}
+            <div class="card orange">
+                <div class="label">Pending Approvals</div>
+                <div class="value">{{ pending_users }}</div>
+            </div>
+            {% endif %}
         </div>
+
         <div class="section-box">
-            <h2>Sections</h2>
+            <h2>Sections / Services</h2>
             <div class="sections-list">
                 {% for s in sections %}
-                <a class="section-btn" href="/section/{{ s.short_name }}">{{ s.name }} ({{ s.short_name }})</a>
+                <a class="section-btn" href="/section/{{ s.short_name }}">{{ s.name }} · {{ s.short_name }}</a>
                 {% else %}
-                <span style="color:#c4a574;">No sections yet. Create one below.</span>
+                <span style="color:#9a97b0;">No sections yet.</span>
                 {% endfor %}
             </div>
-            <h2 style="margin-top:1.5rem;">Create New Section</h2>
+            <h2>Create New Section</h2>
             <form class="inline" method="post" action="/sections/create">
-                <input type="text" name="name" placeholder="Name (e.g. Instagram)" required>
-                <input type="text" name="short_name" placeholder="Short (e.g. insta)" required>
-                <button type="submit">Create Section</button>
+                <input type="text" name="name" placeholder="Name (e.g. Number to Info)" required>
+                <input type="text" name="short_name" placeholder="Short (e.g. num)" required>
+                <button type="submit">Create</button>
             </form>
+            <p class="meta">API: /api/{short}?key=KEY&username=VALUE · owner @findingankush</p>
         </div>
     </div>
 </body>

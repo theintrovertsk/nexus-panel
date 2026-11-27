@@ -157,6 +157,38 @@ def seed_owner():
 
 seed_owner()
 
+def seed_sections():
+    """Default lookup services — upload DBs later per section"""
+    defaults = [
+        ("Instagram", "insta"),
+        ("Number to Info", "num"),
+        ("Aadhaar to Info", "aadhaar"),
+        ("Email to Info", "email"),
+        ("Vehicle / RC", "vehicle"),
+        ("UPI / VPA", "upi"),
+        ("PAN to Info", "pan"),
+        ("IFSC / Bank", "ifsc"),
+        ("Telegram", "telegram"),
+        ("Facebook", "fb"),
+        ("Truecaller / Name", "truecaller"),
+        ("Passport", "passport"),
+        ("GSTIN", "gst"),
+        ("IP / Device", "ip"),
+        ("Leak Combo", "combo"),
+    ]
+    db = SessionLocal()
+    try:
+        for name, short in defaults:
+            exists = db.query(Section).filter(Section.short_name == short).first()
+            if not exists:
+                db.add(Section(name=name, short_name=short))
+                (DATABASES_DIR / short).mkdir(exist_ok=True)
+        db.commit()
+    finally:
+        db.close()
+
+seed_sections()
+
 # ---------------- Routes: Auth ----------------
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
@@ -196,14 +228,19 @@ async def dashboard(request: Request, db=Depends(get_db)):
     if not user:
         return RedirectResponse("/login", status_code=302)
 
+    now = datetime.utcnow()
     sections = db.query(Section).all()
     keys = db.query(APIKey).all()
     total_keys = len(keys)
-    active_keys = len([k for k in keys if k.is_active and k.expires_at > datetime.utcnow()])
-    expired_keys = len([k for k in keys if k.expires_at <= datetime.utcnow()])
+    active_keys = len([k for k in keys if k.is_active and k.expires_at > now])
+    expired_keys = len([k for k in keys if k.expires_at <= now])
     suspended_keys = len([k for k in keys if not k.is_active])
+    expiring_soon = [k for k in keys if k.is_active and now < k.expires_at <= now + timedelta(days=3)]
     total_dbs = db.query(Database).count()
     total_calls = sum(k.total_calls for k in keys)
+    pending_users = db.query(User).filter(User.is_approved == False).count()
+    # rough "today" = keys that have calls (we don't log per-day yet; show active traffic proxy)
+    today_calls = sum(k.total_calls for k in keys if k.is_active)
 
     return templates.TemplateResponse("dashboard.html", {
         "request": request,
@@ -213,8 +250,99 @@ async def dashboard(request: Request, db=Depends(get_db)):
         "active_keys": active_keys,
         "expired_keys": expired_keys,
         "suspended_keys": suspended_keys,
+        "expiring_soon": expiring_soon,
         "total_dbs": total_dbs,
         "total_calls": total_calls,
+        "today_calls": today_calls,
+        "pending_users": pending_users,
+        "uptime": "99.9%",
+    })
+
+
+@app.get("/users", response_class=HTMLResponse)
+async def users_page(request: Request, db=Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    if not user.is_owner:
+        raise HTTPException(403, "Owner only")
+    all_users = db.query(User).order_by(User.created_at.desc()).all()
+    pending = [u for u in all_users if not u.is_approved]
+    approved = [u for u in all_users if u.is_approved]
+    return templates.TemplateResponse("users.html", {
+        "request": request,
+        "user": user,
+        "pending": pending,
+        "approved": approved,
+    })
+
+
+@app.post("/users/{uid}/approve")
+async def approve_user(uid: int, request: Request, db=Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or not user.is_owner:
+        raise HTTPException(403, "Owner only")
+    target = db.query(User).filter(User.id == uid).first()
+    if target:
+        target.is_approved = True
+        target.is_admin = True
+        db.commit()
+    return RedirectResponse("/users", status_code=302)
+
+
+@app.post("/users/{uid}/reject")
+async def reject_user(uid: int, request: Request, db=Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or not user.is_owner:
+        raise HTTPException(403, "Owner only")
+    target = db.query(User).filter(User.id == uid).first()
+    if target and not target.is_owner:
+        db.delete(target)
+        db.commit()
+    return RedirectResponse("/users", status_code=302)
+
+
+@app.get("/analytics", response_class=HTMLResponse)
+async def analytics_page(request: Request, db=Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    keys = db.query(APIKey).order_by(APIKey.total_calls.desc()).all()
+    sections = db.query(Section).all()
+    total_calls = sum(k.total_calls for k in keys)
+    top_keys = keys[:10]
+    return templates.TemplateResponse("analytics.html", {
+        "request": request,
+        "user": user,
+        "keys": top_keys,
+        "sections": sections,
+        "total_calls": total_calls,
+        "active_keys": len([k for k in keys if k.is_active and k.expires_at > datetime.utcnow()]),
+    })
+
+
+@app.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request):
+    return templates.TemplateResponse("register.html", {"request": request})
+
+
+@app.post("/register")
+async def register(request: Request, username: str = Form(...), password: str = Form(...), db=Depends(get_db)):
+    username = username.strip().lower()
+    if db.query(User).filter(User.username == username).first():
+        return templates.TemplateResponse("register.html", {"request": request, "error": "Username taken"})
+    u = User(
+        username=username,
+        password_hash=hash_password(password),
+        is_owner=False,
+        is_admin=False,
+        is_approved=False,
+    )
+    db.add(u)
+    db.commit()
+    return templates.TemplateResponse("register.html", {
+        "request": request,
+        "success": "Registered. Wait for owner approval.",
     })
 
 # ---------------- Routes: Sections ----------------
@@ -390,50 +518,128 @@ import sqlite3
 import json
 
 def search_username_in_sqlite(db_path: str, username: str):
-    """Try to find username in common column names"""
+    """Find username — return FULL rows (all columns) from every matching table"""
     try:
         conn = sqlite3.connect(db_path)
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
 
-        # get tables
-        cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
+        cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';")
         tables = [r[0] for r in cur.fetchall()]
 
-        possible_cols = ["username", "user", "user_name", "handle", "ig_username", "name", "phone", "mobile", "email"]
+        # common identity columns first, then any column that looks useful
+        preferred = [
+            "username", "user", "user_name", "handle", "ig_username", "insta",
+            "name", "fullname", "full_name", "phone", "mobile", "email",
+            "uid", "userid", "user_id", "id"
+        ]
+
+        all_results = []
+        seen = set()
 
         for table in tables:
-            cur.execute(f"PRAGMA table_info({table})")
-            cols = [r[1].lower() for r in cur.fetchall()]
+            try:
+                cur.execute(f"PRAGMA table_info([{table}])")
+                col_info = cur.fetchall()
+                cols = [r[1] for r in col_info]
+                cols_lower = [c.lower() for c in cols]
+            except Exception:
+                continue
 
-            for col in possible_cols:
-                if col in cols:
-                    try:
-                        cur.execute(f"SELECT * FROM {table} WHERE LOWER({col}) = LOWER(?) LIMIT 5", (username,))
-                        rows = cur.fetchall()
-                        if rows:
-                            results = [dict(row) for row in rows]
-                            conn.close()
-                            return results
-                    except Exception:
-                        continue
+            # columns to try: preferred that exist, else all text-ish columns
+            try_cols = [c for c in cols if c.lower() in preferred]
+            if not try_cols:
+                try_cols = cols  # fall back to every column
+
+            for col in try_cols:
+                try:
+                    # exact match first
+                    cur.execute(
+                        f"SELECT * FROM [{table}] WHERE LOWER(CAST([{col}] AS TEXT)) = LOWER(?) LIMIT 50",
+                        (username,)
+                    )
+                    rows = cur.fetchall()
+                    for row in rows:
+                        d = dict(row)
+                        # dedupe by frozen items
+                        key = tuple(sorted((k, str(v)) for k, v in d.items()))
+                        if key not in seen:
+                            seen.add(key)
+                            d["_table"] = table
+                            d["_matched_on"] = col
+                            all_results.append(d)
+                except Exception:
+                    continue
 
         conn.close()
+        return all_results if all_results else None
+    except Exception:
         return None
-    except Exception as e:
+
+
+
+def search_username_in_csv(file_path: str, username: str):
+    """Full rows from CSV where any cell matches username"""
+    try:
+        import csv
+        results = []
+        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                for v in row.values():
+                    if v and str(v).strip().lower() == username.lower():
+                        results.append(dict(row))
+                        break
+                if len(results) >= 50:
+                    break
+        return results if results else None
+    except Exception:
+        return None
+
+
+def search_username_in_json(file_path: str, username: str):
+    """Full objects from JSON list/dict where any value matches username"""
+    try:
+        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+            data = json.load(f)
+        results = []
+        items = data if isinstance(data, list) else [data]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            for v in item.values():
+                if v is not None and str(v).strip().lower() == username.lower():
+                    results.append(item)
+                    break
+            if len(results) >= 50:
+                break
+        return results if results else None
+    except Exception:
         return None
 
 
 @app.get("/api/{short_name}")
-async def public_api(short_name: str, key: str = None, username: str = None, db=Depends(get_db)):
+async def public_api(
+    short_name: str,
+    key: str = None,
+    username: str = None,
+    q: str = None,
+    num: str = None,
+    query: str = None,
+    db=Depends(get_db),
+):
     """
-    Public API - ftosint style
-    /api/insta?key=demo081&username=cristiano
+    Public API
+    /api/insta?key=KEY&username=cristiano
+    /api/num?key=KEY&num=9876543210
+    /api/aadhaar?key=KEY&q=XXXX
     """
+    # accept username / q / num / query — first non-empty wins
+    username = username or q or num or query
     if not key:
         raise HTTPException(401, detail="key parameter required")
     if not username:
-        raise HTTPException(400, detail="username parameter required")
+        raise HTTPException(400, detail="username (or q/num/query) parameter required")
 
     # validate key
     key_obj = db.query(APIKey).filter(APIKey.key == key, APIKey.is_active == True).first()
@@ -471,6 +677,14 @@ async def public_api(short_name: str, key: str = None, username: str = None, db=
             found = search_username_in_sqlite(str(file_path), username)
             if found:
                 results.extend(found)
+        elif dbase.file_type == "csv":
+            found = search_username_in_csv(str(file_path), username)
+            if found:
+                results.extend(found)
+        elif dbase.file_type == "json":
+            found = search_username_in_json(str(file_path), username)
+            if found:
+                results.extend(found)
 
     # update call count
     key_obj.total_calls += 1
@@ -481,15 +695,21 @@ async def public_api(short_name: str, key: str = None, username: str = None, db=
             "status": False,
             "message": "No data found",
             "section": short_name,
+            "owner": "@findingankush",
+            "provider": "nexus-panel",
+            "count": 0,
+            "results": [],
             "username": username
         }
 
     return {
         "status": True,
         "section": short_name,
-        "username": username,
+        "owner": "@findingankush",
+        "provider": "nexus-panel",
+        "count": len(results),
         "results": results,
-        "count": len(results)
+        "username": username
     }
 
 

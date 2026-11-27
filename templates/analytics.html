@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Nexus Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Outfit', system-ui, sans-serif; background: #0d0d12; color: #e8e6f0; display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: #12121a; border-right: 1px solid #252533; padding: 1.4rem 0.9rem; }
+        .logo { font-size: 1.25rem; font-weight: 700; padding: 0 0.6rem 1.4rem; color: #fff; }
+        .logo span { color: #7c5cff; }
+        .nav a { display: block; padding: 0.7rem 0.9rem; color: #9a97b0; text-decoration: none; border-radius: 8px; margin-bottom: 0.25rem; font-size: 0.92rem; }
+        .nav a:hover, .nav a.active { background: #1c1c28; color: #fff; }
+        .main { flex: 1; padding: 1.6rem 2rem; }
+        .header { margin-bottom: 1.4rem; }
+        .header h1 { font-size: 1.45rem; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.9rem; margin-bottom: 1.4rem; }
+        .card { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1rem; }
+        .card .label { color: #9a97b0; font-size: 0.78rem; }
+        .card .value { font-size: 1.5rem; font-weight: 600; margin-top: 0.3rem; }
+        .box { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem; }
+        .box h2 { font-size: 1rem; color: #c4c1d6; margin-bottom: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid #252533; }
+        th { color: #9a97b0; font-weight: 500; }
+        .bar-wrap { background: #0d0d12; border-radius: 4px; height: 8px; width: 120px; overflow: hidden; }
+        .bar { background: #7c5cff; height: 100%; border-radius: 4 4px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">Nexus <span>Panel</span></div>
+        <nav class="nav">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/analytics" class="active">Analytics</a>
+            <a href="/keys">API Keys</a>
+            {% if user.is_owner %}<a href="/users">Users</a>{% endif %}
+            <a href="/logout">Logout</a>
+        </nav>
+    </div>
+    <div class="main">
+        <div class="header"><h1>Analytics</h1></div>
+        <div class="cards">
+            <div class="card"><div class="label">Total Calls</div><div class="value">{{ total_calls }}</div></div>
+            <div class="card"><div class="label">Active Keys</div><div class="value">{{ active_keys }}</div></div>
+            <div class="card"><div class="label">Sections</div><div class="value">{{ sections|length }}</div></div>
+        </div>
+        <div class="box">
+            <h2>Top Keys by Calls</h2>
+            <table>
+                <tr><th>Name</th><th>Key</th><th>Section</th><th>Calls</th><th></th></tr>
+                {% for k in keys %}
+                <tr>
+                    <td>{{ k.name }}</td>
+                    <td style="font-family:monospace;font-size:0.82rem;">{{ k.key[:12] }}…</td>
+                    <td>{{ k.section_short or 'all' }}</td>
+                    <td>{{ k.total_calls }}</td>
+                    <td>
+                        <div class="bar-wrap">
+                            <div class="bar" style="width: {% if total_calls %}{{ (k.total_calls / total_calls * 100)|int }}{% else %}0{% endif %}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="color:#6b6880;">No keys yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</body>
+</html>
