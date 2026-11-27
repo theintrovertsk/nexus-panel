@@ -7,26 +7,26 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Outfit', system-ui, sans-serif; background: #0d0d12; color: #e8e6f0; display: flex; min-height: 100vh; }
-        .sidebar { width: 230px; background: #12121a; border-right: 1px solid #252533; padding: 1.4rem 0.9rem; }
+        body { font-family: 'Outfit', system-ui, sans-serif; background: #0a120e; color: #e8f5ec; display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: #0d1a12; border-right: 1px solid #1a3d28; padding: 1.4rem 0.9rem; }
         .logo { font-size: 1.25rem; font-weight: 700; padding: 0 0.6rem 1.4rem; color: #fff; }
-        .logo span { color: #7c5cff; }
-        .nav a { display: block; padding: 0.7rem 0.9rem; color: #9a97b0; text-decoration: none; border-radius: 8px; margin-bottom: 0.25rem; font-size: 0.92rem; }
-        .nav a:hover, .nav a.active { background: #1c1c28; color: #fff; }
+        .logo span { color: #4ade80; }
+        .nav a { display: block; padding: 0.7rem 0.9rem; color: #86c99a; text-decoration: none; border-radius: 8px; margin-bottom: 0.25rem; font-size: 0.92rem; }
+        .nav a:hover, .nav a.active { background: #14301c; color: #4ade80; }
         .main { flex: 1; padding: 1.6rem 2rem; }
         .header { margin-bottom: 1.4rem; }
         .header h1 { font-size: 1.45rem; }
         .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.9rem; margin-bottom: 1.4rem; }
-        .card { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1rem; }
-        .card .label { color: #9a97b0; font-size: 0.78rem; }
+        .card { background: #102016; border: 1px solid #1a3d28; border-radius: 12px; padding: 1rem; }
+        .card .label { color: #86c99a; font-size: 0.78rem; }
         .card .value { font-size: 1.5rem; font-weight: 600; margin-top: 0.3rem; }
-        .box { background: #16161f; border: 1px solid #252533; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem; }
-        .box h2 { font-size: 1rem; color: #c4c1d6; margin-bottom: 0.9rem; }
+        .box { background: #102016; border: 1px solid #1a3d28; border-radius: 12px; padding: 1.2rem; margin-bottom: 1.2rem; }
+        .box h2 { font-size: 1rem; color: #b6e6c4; margin-bottom: 0.9rem; }
         table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid #252533; }
-        th { color: #9a97b0; font-weight: 500; }
-        .bar-wrap { background: #0d0d12; border-radius: 4px; height: 8px; width: 120px; overflow: hidden; }
-        .bar { background: #7c5cff; height: 100%; border-radius: 4 4px; }
+        th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid #1a3d28; }
+        th { color: #86c99a; font-weight: 500; }
+        .bar-wrap { background: #0a120e; border-radius: 4px; height: 8px; width: 120px; overflow: hidden; }
+        .bar { background: #16a34a; height: 100%; border-radius: 4 4px; }
     </style>
 </head>
 <body>
@@ -64,7 +64,7 @@
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="5" style="color:#6b6880;">No keys yet.</td></tr>
+                <tr><td colspan="5" style="color:#5a9a6e;">No keys yet.</td></tr>
                 {% endfor %}
             </table>
         </div>
