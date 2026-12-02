@@ -27,32 +27,7 @@ def init_firebase():
     cred_path = os.environ.get("FIREBASE_CREDENTIALS_PATH", "").strip()
 
     if cred_json:
-        # clean common paste issues from Render env
-        raw = cred_json.strip()
-        # strip accidental markdown fences
-        if raw.startswith("```"):
-            raw = raw.strip("`")
-            if raw.lower().startswith("json"):
-                raw = raw[4:].lstrip()
-        # if user pasted twice / extra text after }, keep first object only
-        try:
-            info = json.loads(raw)
-        except json.JSONDecodeError:
-            end = raw.find("}")
-            # find matching last brace of first object
-            depth = 0
-            end = -1
-            for i, ch in enumerate(raw):
-                if ch == "{":
-                    depth += 1
-                elif ch == "}":
-                    depth -= 1
-                    if depth == 0:
-                        end = i
-                        break
-            if end == -1:
-                raise
-            info = json.loads(raw[: end + 1])
+        info = json.loads(cred_json)
         cred = credentials.Certificate(info)
     elif cred_path and Path(cred_path).exists():
         cred = credentials.Certificate(cred_path)
