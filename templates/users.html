@@ -49,10 +49,10 @@
                 {% for u in pending %}
                 <tr>
                     <td>{{ u.username }}</td>
-                    <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '-' }}</td>
+                    <td>{{ u.created_at or '-' }}</td>
                     <td>
-                        <form style="display:inline" method="post" action="/users/{{ u.id }}/approve"><button class="btn btn-ok" type="submit">Approve</button></form>
-                        <form style="display:inline" method="post" action="/users/{{ u.id }}/reject"><button class="btn btn-no" type="submit">Reject</button></form>
+                        <form style="display:inline" method="post" action="/users/{{ u.username }}/approve"><button class="btn btn-ok" type="submit">Approve</button></form>
+                        <form style="display:inline" method="post" action="/users/{{ u.username }}/reject"><button class="btn btn-no" type="submit">Reject</button></form>
                     </td>
                 </tr>
                 {% endfor %}
@@ -71,7 +71,7 @@
                 <tr>
                     <td>{{ u.username }}</td>
                     <td>{% if u.is_owner %}Owner{% elif u.is_admin %}Admin{% else %}User{% endif %}</td>
-                    <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '-' }}</td>
+                    <td>{{ u.created_at or '-' }}</td>
                 </tr>
                 {% endfor %}
             </table>

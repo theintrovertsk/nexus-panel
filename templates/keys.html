@@ -146,7 +146,7 @@
                     </div>
                     <div style="color:#86c99a; font-size:0.85rem;">
                         Expires: {{ k.expires_at.strftime("%Y-%m-%d") }} · Calls: {{ k.total_calls }}
-                        <form method="post" action="/keys/{{ k.id }}/toggle" style="display:inline; margin-left:0.5rem;">
+                        <form method="post" action="/keys/{{ k.key }}/toggle" style="display:inline; margin-left:0.5rem;">
                             <button class="btn-small" type="submit">{{ "Suspend" if k.is_active else "Activate" }}</button>
                         </form>
                     </div>
