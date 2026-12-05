@@ -138,14 +138,14 @@
                     <div>
                         <strong>{{ k.name }}</strong>
                         <span class="key-value" style="margin-left:0.8rem;">{{ k.key }}</span>
-                        {% if k.is_active and k.expires_at > now %}
+                        {% if k.is_active and k.expires_at and now and k.expires_at > now %}
                         <span class="badge-active" style="margin-left:0.6rem;">Active</span>
                         {% else %}
                         <span class="badge-expired" style="margin-left:0.6rem;">{{ "Suspended" if not k.is_active else "Expired" }}</span>
                         {% endif %}
                     </div>
                     <div style="color:#86c99a; font-size:0.85rem;">
-                        Expires: {{ k.expires_at.strftime("%Y-%m-%d") }} · Calls: {{ k.total_calls }}
+                        Expires: {{ k.expires_at.strftime("%Y-%m-%d") if k.expires_at else "-" }} · Calls: {{ k.total_calls }}
                         <form method="post" action="/keys/{{ k.key }}/toggle" style="display:inline; margin-left:0.5rem;">
                             <button class="btn-small" type="submit">{{ "Suspend" if k.is_active else "Activate" }}</button>
                         </form>

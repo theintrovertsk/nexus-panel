@@ -171,7 +171,13 @@ async def login_page(request: Request):
 
 @app.post("/login")
 async def login(request: Request, username: str = Form(...), password: str = Form(...)):
-    u = store.get_user(username.strip())
+    try:
+        u = store.get_user(username.strip())
+    except Exception as e:
+        return templates.TemplateResponse("login.html", {
+            "request": request,
+            "error": f"Database error: {e}",
+        })
     if not u or not verify_password(password, u.get("password_hash", "")):
         return templates.TemplateResponse("login.html", {"request": request, "error": "Invalid credentials"})
     if not u.get("is_approved"):
@@ -214,8 +220,11 @@ async def dashboard(request: Request):
         return RedirectResponse("/login", status_code=302)
 
     now = datetime.utcnow()
-    sections = [SectionObj(s) for s in store.list_sections()]
-    keys_raw = store.list_keys()
+    try:
+        sections = [SectionObj(s) for s in store.list_sections()]
+        keys_raw = store.list_keys()
+    except Exception as e:
+        return HTMLResponse(f"<h2>Dashboard error</h2><pre>{e}</pre><p>Check Firebase env / secret file.</p>", status_code=500)
     keys = [KeyObj(k) for k in keys_raw]
     total_keys = len(keys)
     active_keys = len([k for k in keys if k.is_active and k.expires_at > now])
@@ -365,13 +374,17 @@ async def keys_page(request: Request):
     user = get_current_user(request)
     if not user:
         return RedirectResponse("/login", status_code=302)
-    keys = [KeyObj(k) for k in store.list_keys()]
-    sections = [SectionObj(s) for s in store.list_sections()]
+    try:
+        keys = [KeyObj(k) for k in store.list_keys()]
+        sections = [SectionObj(s) for s in store.list_sections()]
+    except Exception as e:
+        return HTMLResponse(f"<h2>Keys error</h2><pre>{e}</pre><a href='/dashboard'>Back</a>", status_code=500)
     return templates.TemplateResponse("keys.html", {
         "request": request,
         "user": user,
         "keys": keys,
         "sections": sections,
+        "now": datetime.utcnow(),
     })
 
 

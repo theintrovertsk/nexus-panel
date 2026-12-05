@@ -26,17 +26,48 @@ def init_firebase():
     cred_json = os.environ.get("FIREBASE_CREDENTIALS_JSON", "").strip()
     cred_path = os.environ.get("FIREBASE_CREDENTIALS_PATH", "").strip()
 
+    # Render Secret Files land here
+    secret_candidates = [
+        cred_path,
+        "firebase-service-account.json",
+        "/etc/secrets/firebase-service-account.json",
+        str(Path(__file__).parent / "firebase-service-account.json"),
+    ]
+
+    cred = None
     if cred_json:
-        info = json.loads(cred_json)
+        raw = cred_json.strip()
+        if raw.startswith("```"):
+            raw = raw.strip("`")
+            if raw.lower().startswith("json"):
+                raw = raw[4:].lstrip()
+        try:
+            info = json.loads(raw)
+        except json.JSONDecodeError:
+            depth = 0
+            end = -1
+            for i, ch in enumerate(raw):
+                if ch == "{":
+                    depth += 1
+                elif ch == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = i
+                        break
+            if end == -1:
+                raise
+            info = json.loads(raw[: end + 1])
         cred = credentials.Certificate(info)
-    elif cred_path and Path(cred_path).exists():
-        cred = credentials.Certificate(cred_path)
-    elif Path("firebase-service-account.json").exists():
-        cred = credentials.Certificate("firebase-service-account.json")
     else:
+        for p in secret_candidates:
+            if p and Path(p).exists():
+                cred = credentials.Certificate(p)
+                break
+
+    if cred is None:
         raise RuntimeError(
-            "Set FIREBASE_CREDENTIALS_JSON or FIREBASE_CREDENTIALS_PATH "
-            "or place firebase-service-account.json in app root"
+            "Firebase credentials missing. Set FIREBASE_CREDENTIALS_JSON or "
+            "Secret File firebase-service-account.json"
         )
 
     if not firebase_admin._apps:

@@ -123,7 +123,7 @@
                         <td>{{ d.file_type }}</td>
                         <td>{{ d.size_mb }} MB</td>
                         <td><span class="badge">{{ "Active" if d.is_active else "Inactive" }}</span></td>
-                        <td>{{ d.uploaded_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                        <td>{{ d.uploaded_at or "-" }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
